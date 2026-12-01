@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Favicon-optimised RA monogram: badge fills the whole canvas, no cream margin, no offset shadow -->
+  <rect x="14" y="14" width="572" height="572" rx="72" fill="#ffd02e" stroke="#141414" stroke-width="28"/>
+  <text x="300" y="388" text-anchor="middle" font-family="Archivo Black, Archivo, sans-serif" font-weight="900" font-size="252" fill="#141414">RA</text>
+  <rect x="202" y="416" width="196" height="20" fill="#ff5d3a"/>
+</svg>
