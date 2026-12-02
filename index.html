@@ -420,21 +420,19 @@ document.getElementById('subForm').addEventListener('submit', function(ev){
   btn.disabled = true; btn.textContent = 'Subscribing...';
   var controller = new AbortController();
   var timer = setTimeout(function(){ controller.abort(); }, 15000);
-  fetch('https://formsubmit.co/ajax/rayhanabedinferoz@gmail.com', {
+  fetch('https://portfolio-mail.rayhanabedinfff-6ad.workers.dev/subscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify({
-      email: email,
-      _subject: 'New Portfolio Subscriber',
-      _template: 'table',
-      _captcha: 'false'
+      email: email
     }),
     signal: controller.signal
   }).then(function(res){
     clearTimeout(timer);
     if(!res.ok) throw new Error('bad response');
     return res.json();
-  }).then(function(){
+  }).then(function(data){
+    if(!data || data.success !== true) throw new Error('subscribe failed');
     msg.textContent = 'You are subscribed! You will get an email when the new project launches.';
     msg.className = 'sub-msg ok';
     btn.textContent = 'Subscribed ✓';
