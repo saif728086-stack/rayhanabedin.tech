@@ -246,7 +246,47 @@ form button:active{transform:scale(.98,.96);box-shadow:2px 2px 0 #141414;transit
 .reveal.settled .card:not(form):active{transform:scale(.98,.97);box-shadow:5px 5px 0 #141414;transition-duration:.05s}
 /* bigger hit area for the subscribe WhatsApp link */
 .sub-msg a{padding:5px 2px;display:inline-block}
+/* ——— 19 Principles pass (Dec 2026): rolling numbers, morph, origin-aware success, labour illusion, skeleton, peak-end ——— */
+/* Doherty threshold + Fitts: taps answer instantly, no 300ms delay, no grey flash (own :active feedback replaces it) */
+a,button,input,textarea{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* rolling numbers: odometer digit columns */
+.odo-wrap{font-weight:inherit}
+.odo{display:inline-flex;height:1em;overflow:hidden;vertical-align:-.06em;line-height:1}
+.odo .col{display:inline-flex;flex-direction:column;transition:transform 1.15s cubic-bezier(.25,.9,.25,1)}
+.odo .col i{font-style:normal;display:block;height:1em;line-height:1;text-align:center}
+.odo .sep{display:block;height:1em;line-height:1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* morph: the subscribe button becomes its own spinner, then its success state — same element throughout */
+#subForm{position:relative}
+#subBtn{position:relative;overflow:hidden;transition:width .45s cubic-bezier(.25,.9,.25,1),border-radius .45s cubic-bezier(.25,.9,.25,1),background-color .25s ease,box-shadow .2s cubic-bezier(.2,.9,.25,1.15),transform .2s cubic-bezier(.2,.9,.25,1.15)}
+#subBtn .lbl{transition:opacity .15s ease}
+#subBtn.busy{color:transparent;border-radius:999px;cursor:wait}
+#subBtn.busy .lbl{opacity:0}
+#subBtn .spin{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;opacity:0;pointer-events:none}
+#subBtn.busy .spin{opacity:1;animation:spin360 .7s linear infinite}
+@keyframes spin360{to{transform:rotate(360deg)}}
+#subBtn.done{background:#15803d;animation:popIn .55s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes popIn{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+/* peak-end: sticker bits burst out of the button itself — origin is the tapped element, not screen centre */
+.burst-bit{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5;animation:burstFly .7s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes burstFly{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--bx),var(--by)) rotate(var(--br));opacity:0}}
+.sub-msg.ok{animation:msgPop .5s cubic-bezier(.2,1.5,.35,1) both;transform-origin:left center}
+@keyframes msgPop{0%{transform:scale(.92);opacity:.4}100%{transform:scale(1);opacity:1}}
+/* skeleton screen: shimmer placeholder behind project screenshots until the image lands */
+.proj .pimg{position:relative;background:#efe6c8}
+.proj .pimg:not(.loaded)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:shimmerMove 1.15s linear infinite}
+@keyframes shimmerMove{from{background-position:180% 0}to{background-position:-80% 0}}
+.proj .pimg img{opacity:0;transition:opacity .45s ease}
+.proj .pimg.loaded img{opacity:1}
+/* reduced motion: everything lands in its final state, instantly */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .reveal,.reveal .head,.reveal .card{opacity:1 !important}
+  .proj .pimg img{opacity:1}
+}
 </style>
+<noscript><style>.proj .pimg img{opacity:1}.reveal,.reveal .head,.reveal .card{opacity:1}</style></noscript>
 </head>
 <body>
 <nav><div class="wrap nav-in">
@@ -404,6 +444,66 @@ const io = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ 
   const el = e.target; setTimeout(()=>{ el.classList.add('settled'); }, 1500);
   io.unobserve(e.target); } }); }, {threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* ——— 19 Principles pass: interruptible entrances, staggered skill bars, rolling numbers, image skeletons ——— */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* interruptible motion: tapping a section mid-entrance fast-forwards it to its settled state */
+document.querySelectorAll('.reveal').forEach(el=>{
+  el.addEventListener('pointerdown', ()=>{ if(el.classList.contains('in')) el.classList.add('settled'); }, {passive:true});
+});
+/* staggering: skill bars now fill one after another instead of all at once */
+document.querySelectorAll('.skill .bar i').forEach((b,i)=>{ b.style.transitionDelay = (i*0.13)+'s'; });
+/* skeleton screens: shimmer behind each project screenshot until the image actually lands */
+document.querySelectorAll('.proj .pimg').forEach(w=>{
+  const img = w.querySelector('img');
+  if(!img){ w.classList.add('loaded'); return; }
+  if(img.complete && img.naturalWidth) w.classList.add('loaded');
+  else { img.addEventListener('load', ()=>w.classList.add('loaded')); img.addEventListener('error', ()=>w.classList.add('loaded')); }
+});
+setTimeout(()=>{ document.querySelectorAll('.proj .pimg:not(.loaded)').forEach(w=>w.classList.add('loaded')); }, 3500);
+/* rolling numbers: build odometer digit columns, roll them when scrolled into view */
+function buildOdo(text){
+  // built from <b>/<i> elements on purpose: the theme styles descendant <span>s of
+  // .stickers and .tools as chips, which would wreck the odometer's inner columns
+  const wrap = document.createElement('b'); wrap.className = 'odo-wrap';
+  const sr = document.createElement('b'); sr.className = 'sr-only'; sr.textContent = text; wrap.appendChild(sr);
+  const odo = document.createElement('b'); odo.className = 'odo'; odo.setAttribute('aria-hidden','true');
+  text.split('').forEach(ch=>{
+    if(/\d/.test(ch)){
+      const col = document.createElement('b'); col.className = 'col'; col.dataset.d = ch;
+      for(let n=0;n<=9;n++){ const i = document.createElement('i'); i.textContent = n; col.appendChild(i); }
+      odo.appendChild(col);
+    } else { const s = document.createElement('b'); s.className = 'sep'; s.textContent = ch; odo.appendChild(s); }
+  });
+  wrap.appendChild(odo);
+  return wrap;
+}
+function rollOdo(scope){
+  scope.querySelectorAll('.odo .col').forEach((col,j)=>{
+    col.style.transitionDelay = (j*0.09)+'s';
+    requestAnimationFrame(()=>{ col.style.transform = 'translateY(-' + col.dataset.d + 'em)'; });
+  });
+}
+const odoTargets = [];
+document.querySelectorAll('.pkg .price').forEach(el=>{
+  const m = el.textContent.trim().match(/^(.*?)(\d[\d,]*)$/);
+  if(!m) return;
+  el.textContent = '';
+  el.appendChild(document.createTextNode(m[1]));
+  el.appendChild(buildOdo(m[2]));
+  odoTargets.push(el);
+});
+document.querySelectorAll('.stickers span').forEach(sp=>{
+  const m = sp.textContent.trim().match(/^(\d+)\s+(.*)$/);
+  if(!m) return;
+  sp.textContent = '';
+  sp.appendChild(buildOdo(m[1]));
+  sp.appendChild(document.createTextNode(' ' + m[2]));
+  odoTargets.push(sp);
+});
+if(odoTargets.length){
+  const odoIO = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ rollOdo(e.target); odoIO.unobserve(e.target); } }); }, {threshold:.4});
+  odoTargets.forEach(t=>odoIO.observe(t));
+}
 document.getElementById('contactForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   const n = document.getElementById('cfName').value.trim().replace(/\s+/g,' ');
@@ -413,48 +513,102 @@ document.getElementById('contactForm').addEventListener('submit', function(ev){
   window.open('https://wa.me/8801727882596?text=' + text, '_blank');
 });
 
-// subscribe: sent via FormSubmit's AJAX endpoint, so the visitor never leaves the page
-document.getElementById('subForm').addEventListener('submit', function(ev){
-  ev.preventDefault();
-  // Postel's law: accept messy input — trim stray spaces, lowercase, then check gently
-  var input = document.getElementById('subEmail');
-  var email = input.value.trim().toLowerCase();
-  var msg = document.getElementById('subMsg');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
-    msg.textContent = 'Please enter a valid email address — for example you@example.com';
-    msg.className = 'sub-msg err';
-    input.focus();
-    return;
-  }
-  input.value = email;
+// subscribe: morphing button (button -> own spinner -> success), labour-illusion progress
+// text while waiting, and a peak-end burst out of the button on success.
+(function(){
+  var form = document.getElementById('subForm');
   var btn = document.getElementById('subBtn');
-  btn.disabled = true; btn.textContent = 'Subscribing...';
-  var controller = new AbortController();
-  var timer = setTimeout(function(){ controller.abort(); }, 15000);
-  fetch('https://portfolio-mail.rayhanabedinfff-6ad.workers.dev/subscribe', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({
-      email: email
-    }),
-    signal: controller.signal
-  }).then(function(res){
-    clearTimeout(timer);
-    if(!res.ok) throw new Error('bad response');
-    return res.json();
-  }).then(function(data){
-    if(!data || data.success !== true) throw new Error('subscribe failed');
+  var input = document.getElementById('subEmail');
+  var msg = document.getElementById('subMsg');
+  btn.innerHTML = '<span class="lbl">Notify Me</span><span class="spin" aria-hidden="true"></span>';
+  var lbl = btn.querySelector('.lbl');
+  var busy = false, labourTimer = null;
+
+  function burst(){
+    if(reduceMotion) return;
+    var colors = ['#ffd02e','#ff5d3a','#141414','#a7f3d0','#bae6fd'];
+    var cx = btn.offsetLeft + btn.offsetWidth/2, cy = btn.offsetTop + btn.offsetHeight/2;
+    for(var k=0;k<10;k++){
+      var bit = document.createElement('span');
+      bit.className = 'burst-bit';
+      var ang = (Math.PI*2/10)*k + Math.random()*.5;
+      var dist = 55 + Math.random()*45;
+      bit.style.left = cx + 'px'; bit.style.top = cy + 'px';
+      bit.style.background = colors[k % colors.length];
+      bit.style.setProperty('--bx', Math.cos(ang)*dist + 'px');
+      bit.style.setProperty('--by', (Math.sin(ang)*dist - 24) + 'px');
+      bit.style.setProperty('--br', (Math.random()*260 - 130) + 'deg');
+      form.appendChild(bit);
+      (function(b){ setTimeout(function(){ b.remove(); }, 760); })(bit);
+    }
+  }
+  function setBusy(){
+    busy = true;
+    btn.disabled = true;
+    btn.style.width = btn.offsetWidth + 'px';
+    btn.style.height = btn.offsetHeight + 'px';
+    requestAnimationFrame(function(){ btn.classList.add('busy'); btn.style.width = btn.style.height; });
+    msg.className = 'sub-msg';
+    msg.textContent = 'Sending your email…';
+    labourTimer = setTimeout(function(){ if(busy) msg.textContent = 'Almost there — confirming your subscription…'; }, 2200);
+  }
+  function setDone(){
+    busy = false; clearTimeout(labourTimer);
+    btn.classList.remove('busy'); btn.classList.add('done');
+    btn.style.width = ''; btn.style.height = ''; btn.style.transform = '';
+    lbl.textContent = 'Subscribed ✓';
     msg.textContent = 'You are subscribed! You will get an email when the new project launches.';
     msg.className = 'sub-msg ok';
-    btn.textContent = 'Subscribed ✓';
     input.value = '';
-  }).catch(function(){
-    clearTimeout(timer);
-    btn.disabled = false; btn.textContent = 'Notify Me';
+    burst();
+  }
+  function setError(){
+    busy = false; clearTimeout(labourTimer);
+    btn.classList.remove('busy');
+    btn.style.width = ''; btn.style.height = ''; btn.style.transform = '';
+    btn.disabled = false;
+    lbl.textContent = 'Notify Me';
     msg.textContent = 'Something went wrong — please try again, or subscribe via WhatsApp below.';
     msg.className = 'sub-msg err';
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if(busy) return;
+    // Postel's law: accept messy input — trim stray spaces, lowercase, then check gently
+    var email = input.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+      msg.textContent = 'Please enter a valid email address — for example you@example.com';
+      msg.className = 'sub-msg err';
+      input.focus();
+      return;
+    }
+    input.value = email;
+    // anticipation: a quick wind-up squash, then the button morphs into its own spinner
+    btn.style.transform = 'scale(.95,.92)';
+    setTimeout(function(){
+      setBusy();
+      var controller = new AbortController();
+      var timer = setTimeout(function(){ controller.abort(); }, 15000);
+      fetch('https://portfolio-mail.rayhanabedinfff-6ad.workers.dev/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: email }),
+        signal: controller.signal
+      }).then(function(res){
+        clearTimeout(timer);
+        if(!res.ok) throw new Error('bad response');
+        return res.json();
+      }).then(function(data){
+        if(!data || data.success !== true) throw new Error('subscribe failed');
+        setDone();
+      }).catch(function(){
+        clearTimeout(timer);
+        setError();
+      });
+    }, reduceMotion ? 0 : 110);
   });
-});
+})();
 </script>
 
 </body>
