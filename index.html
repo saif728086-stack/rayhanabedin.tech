@@ -440,6 +440,7 @@ a,button,input,textarea{-webkit-tap-highlight-color:transparent;touch-action:man
   <div class="foot-name">Rayhan <span>Abedin</span></div>
   <div class="foot-row"><span>© <span id="copyYear">2026</span> <b>Rayhan Abedin</b> — All Rights Reserved</span><span>Kushtia, Bangladesh</span></div>
   <div class="foot-small">Student · Esports Manager · Social Media Admin — thanks for visiting my portfolio.</div>
+  <div class="foot-small"><a href="privacy.html" style="color:#141414;font-weight:800">Privacy Policy</a> · <a href="terms.html" style="color:#141414;font-weight:800">Terms</a></div>
 </div></footer>
 
 <script>
@@ -618,5 +619,14 @@ document.getElementById('contactForm').addEventListener('submit', function(ev){
 })();
 </script>
 
+<div id="cookieBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:520px;margin:0 auto;background:#fff8e6;color:#141414;border:3px solid #141414;border-radius:14px;box-shadow:5px 5px 0 #141414;padding:14px 16px;font-size:14px;line-height:1.5">
+<span>This site uses cookies for analytics. See the <a href="privacy.html" style="color:#e04a26;font-weight:800">Privacy Policy</a>.</span>
+<button id="cookieAccept" style="margin-left:10px;background:#ffd02e;color:#141414;border:2.5px solid #141414;border-radius:10px;box-shadow:3px 3px 0 #141414;padding:6px 16px;font-weight:800;cursor:pointer">Accept</button>
+</div>
+<script>
+(function(){try{if(localStorage.getItem('cookie-ok')==='1')return;}catch(e){}
+var b=document.getElementById('cookieBanner');b.style.display='block';
+document.getElementById('cookieAccept').addEventListener('click',function(){try{localStorage.setItem('cookie-ok','1');}catch(e){}b.style.display='none';});})();
+</script>
 </body>
 </html>
